@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sL https://raw.githubusercontent.com/seriyps/mtproto_proxy/master/Dockerfile)"
+    ]
+  }
+}

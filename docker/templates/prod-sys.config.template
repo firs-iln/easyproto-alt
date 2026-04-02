@@ -1,0 +1,75 @@
+%% -*- mode: erlang -*-
+%%
+%% Reference template for mtproto_proxy sys.config
+%% This file is NOT used directly. The actual config is generated
+%% by scripts/render-config.sh from environment variables.
+%%
+%% See: https://github.com/seriyps/mtproto_proxy/blob/master/src/mtproto_proxy.app.src
+%%
+[
+ {mtproto_proxy,
+  [
+   %% === PORTS ===
+   %% Each entry must have a unique `name`.
+   %% `tag` is optional (from @MTProxybot).
+   {ports,
+    [#{name => mtp_handler_1,
+       listen_ip => "0.0.0.0",
+       port => 443,
+       secret => <<"d0d6e111bada5511fcce9584deadbeef">>,
+       tag => <<"dcbe8f1493fa4cd9ab300891c0b5b326">>},
+     #{name => mtp_handler_2,
+       listen_ip => "0.0.0.0",
+       port => 8443,
+       secret => <<"100000000000000000000000000000001">>,
+       tag => <<"cf8e6baff125ed5f661a761e69567711">>}
+    ]},
+
+   %% === ALLOWED PROTOCOLS ===
+   %% mtp_fake_tls   - ee-prefix secrets, TLS 1.3 camouflage
+   %% mtp_secure     - dd-prefix secrets, randomized padding
+   %% mtp_abridged   - legacy, detectable by DPI
+   %% mtp_intermediate - legacy, detectable by DPI
+   %%
+   %% classic mode:      [mtp_fake_tls, mtp_secure, mtp_abridged, mtp_intermediate]
+   %% faketls mode:      [mtp_fake_tls, mtp_secure]
+   %% faketls_only mode: [mtp_fake_tls]
+   {allowed_protocols, [mtp_fake_tls, mtp_secure]},
+
+   %% === POLICIES ===
+   %% {max_connections, [KEY, ...], N} - limit connections
+   %% KEY: port_name, client_ipv4, client_ipv6, tls_domain,
+   %%      {client_ipv4_subnet, MASK}, {client_ipv6_subnet, MASK}
+   {policy,
+    [{max_connections, [port_name, client_ipv4], 100}]},
+
+   {num_acceptors, 60},
+   {max_connections, 64000},
+
+   {init_timeout_sec, 60},
+   {hibernate_timeout_sec, 60},
+   {ready_timeout_sec, 1200},
+
+   %% Auto-detect external IP (default)
+   {ip_lookup_services,
+    ["http://ipv4.seriyps.com/",
+     "http://v4.ident.me/",
+     "http://ipv4.icanhazip.com/",
+     "https://digitalresistance.dog/myIp"]},
+   %% Or set explicitly:
+   %% {external_ip, "1.2.3.4"},
+
+   {upstream_socket_buffer_size, 51200},
+   {downstream_socket_buffer_size, 512000}
+  ]},
+
+ {kernel,
+  [{logger_level, info},
+   {logger,
+    [{handler, default, logger_std_h,
+      #{level => info,
+        config => #{type => standard_io}}}
+    ]}]},
+ {sasl,
+  [{errlog_type, error}]}
+].

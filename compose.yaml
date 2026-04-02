@@ -1,0 +1,30 @@
+services:
+  mtproto-proxy:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: mtproto-proxy
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${MTP_PORT:-443}:${MTP_PORT:-443}"
+      ## Uncomment for second port:
+      # - "${MTP_PORT_2:-8443}:${MTP_PORT_2:-8443}"
+      ## Uncomment for third port:
+      # - "${MTP_PORT_3:-8444}:${MTP_PORT_3:-8444}"
+    volumes:
+      - ./logs:/var/log/mtproto-proxy
+
+  # Host network mode — activate with: docker compose --profile host up mtproto-proxy-host -d --build
+  mtproto-proxy-host:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: mtproto-proxy-host
+    restart: unless-stopped
+    env_file: .env
+    network_mode: host
+    volumes:
+      - ./logs:/var/log/mtproto-proxy
+    profiles:
+      - host
